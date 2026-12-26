@@ -18,7 +18,6 @@ import {
   MessageCircle,
   ShieldCheck,
   Sparkles,
-  TrendingUp,
   X,
 } from "lucide-react";
 
@@ -91,7 +90,7 @@ const faqs = [
 function BrandMark() {
   return (
     <a className="brand" href="#home" aria-label="BonghaFx home">
-      <span className="brand-symbol"><TrendingUp size={25} strokeWidth={2.8} /></span>
+      <span className="brand-logo"><Image src="/images/bonghafx-mark.webp" alt="" width={72} height={36} /></span>
       <span className="brand-word">Bongha<span>Fx</span></span>
     </a>
   );

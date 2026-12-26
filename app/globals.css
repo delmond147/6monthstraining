@@ -203,3 +203,10 @@ body{background:var(--paper);font-size:15px}
 @media(max-width:680px){
   .back-to-top{right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}
 }
+
+.brand-logo{display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-logo img{display:block;width:72px;height:36px;object-fit:contain}
+.brand{gap:8px}
+@media(max-width:680px){
+  .brand-logo img{width:56px;height:29px}
+}
