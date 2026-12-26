@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { MotionConfig, motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import {
   ArrowRight,
+  ArrowUp,
   ArrowUpRight,
-  Check,
+  ChevronUp,
   CheckCircle2,
   ChevronDown,
   Clock3,
@@ -32,30 +33,35 @@ const curriculum = [
     title: "Forex Fundamentals",
     description: "Understand how the Forex market works, currency pairs, pips, lots, spreads, leverage and the foundations of risk-aware trading.",
     tag: "Build your foundation",
+    outcomes: ["Identify currency pairs and understand pips and lot sizes.", "Explain spreads, leverage and their effect on risk."],
   },
   {
     number: "02",
     title: "Basic Market Structure",
     description: "Read price movement, identify trends, swings, break of structure and changes in market behaviour.",
     tag: "Read price with context",
+    outcomes: ["Identify swing highs, swing lows and trends.", "Recognise breaks of structure and changes in market behaviour."],
   },
   {
     number: "03",
     title: "Demand & Supply",
     description: "Learn to recognise important price zones and understand how to plan around areas where price may react.",
     tag: "Find meaningful zones",
+    outcomes: ["Identify potential demand and supply areas on a chart.", "Consider how price reacts when it revisits a zone."],
   },
   {
     number: "04",
     title: "ICT / SMC Concepts",
     description: "Explore concepts such as liquidity, displacement, fair value gaps and institutional-style market analysis.",
     tag: "Deepen your analysis",
+    outcomes: ["Recognise liquidity and displacement in price movement.", "Identify fair value gaps within market context."],
   },
   {
     number: "05",
     title: "Technical Analysis",
     description: "Bring your knowledge together to build a structured chart-reading process and clearer trade plans.",
     tag: "Build a repeatable process",
+    outcomes: ["Combine market structure and key zones in chart analysis.", "Develop a clearer process for planning and reviewing trades."],
   },
 ];
 
@@ -92,30 +98,34 @@ function BrandMark() {
 }
 
 function ChartVisual() {
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: sceneRef, offset: ["start end", "end start"] });
+  const imageY = useTransform(scrollYProgress, [0, 1], [24, -24]);
+  const smoothImageY = useSpring(imageY, { stiffness: 90, damping: 24, mass: 0.5 });
   return (
-    <div className="monitor-scene" aria-label="Bitcoin versus US Dollar trading chart displayed on a curved ultrawide monitor">
+    <div ref={sceneRef} className="monitor-scene" aria-label="Bitcoin versus US Dollar trading chart displayed on a desktop monitor">
+      <motion.div className="monitor-motion" style={{ y: reduceMotion ? 0 : smoothImageY }} initial={reduceMotion ? false : { opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .9, delay: .2, ease: [0.22, 1, 0.36, 1] }}>
       <div className="monitor-aura" />
       <div className="monitor-arm" />
       <div className="monitor-stand" />
       <div className="monitor-shell">
         <div className="monitor-screen">
           <Image
-            src="/images/btc-chart-ultrawide.jpg"
+            src="/images/btc-chart-hero.webp"
             alt="BTCUSD four-hour candlestick chart showing a marked support area and an upside price projection"
             fill
             priority
-            sizes="(max-width: 900px) 100vw, 58vw"
+            sizes="(max-width: 900px) 95vw, 55vw"
             className="real-chart-image"
           />
           <div className="screen-glass" />
           <div className="screen-reflection" />
-          <div className="screen-caption"><span><i /> LIVE CHART STUDY</span><b>BTC / USD · 4H</b></div>
         </div>
         <div className="monitor-chin"><span className="monitor-brand-dot" /> BONGHAFX MARKET LAB <i /></div>
       </div>
-      <div className="monitor-edge-glow" />
-      <div className="monitor-floating-chip chip-one"><span className="chip-dot" /> PRICE ACTION <b>IN FOCUS</b></div>
-      <div className="monitor-floating-chip chip-two"><span>↗</span> STRUCTURE BEFORE ENTRY</div>
+      <div className="monitor-shadow" />
+      </motion.div>
     </div>
   );
 }
@@ -135,18 +145,50 @@ function Reveal({ children, className = "", delay = 0 }: { children: React.React
   );
 }
 
+function BackToTop() {
+  const [visible, setVisible] = useState(false);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const updateVisibility = () => setVisible(window.scrollY > 500);
+    updateVisibility();
+    window.addEventListener("scroll", updateVisibility, { passive: true });
+    return () => window.removeEventListener("scroll", updateVisibility);
+  }, []);
+
+  if (!visible) return null;
+
+  return (
+    <motion.button
+      type="button"
+      className="back-to-top"
+      aria-label="Back to top"
+      title="Back to top"
+      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={reduceMotion ? undefined : { y: -3 }}
+      onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? "instant" : "smooth" })}
+    >
+      <ArrowUp size={20} aria-hidden="true" />
+    </motion.button>
+  );
+}
+
 export default function Home() {
+  const reduceMotion = useReducedMotion();
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [expandedModule, setExpandedModule] = useState<string | null>(null);
 
   const navItems = ["Program", "Curriculum", "Mentorship", "FAQs"];
   const navHref = ["#program", "#curriculum", "#mentorship", "#faqs"];
   const message = "Hello BonghaFx, I'm interested in joining the $100 Forex Mentorship program. Please share the registration and payment details.";
 
   return (
+    <MotionConfig reducedMotion="user">
     <main>
-      <motion.div className="announcement" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .5 }}><Sparkles size={14} /> Six months of structured training. Lifetime continued mentorship. <a href="#investment">Explore the program <ArrowUpRight size={13} /></a></motion.div>
-      <motion.header className="site-header" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .6, delay: .08 }}>
+      <motion.div className="announcement" initial={reduceMotion ? false : { opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .5 }}><Sparkles size={14} /> Six months of structured training. Lifetime continued mentorship. <a href="#investment">Explore the program <ArrowUpRight size={13} /></a></motion.div>
+      <motion.header className="site-header" initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .6, delay: .08 }}>
         <div className="container nav-wrap">
           <BrandMark />
           <nav className={menuOpen ? "nav-links open" : "nav-links"} aria-label="Main navigation">
@@ -161,7 +203,7 @@ export default function Home() {
       <section className="hero" id="home">
         <div className="hero-orb orb-one" /><div className="hero-orb orb-two" />
         <div className="container hero-layout">
-          <motion.div className="hero-copy" initial={{ opacity: 0, x: -34 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}>
+          <motion.div className="hero-copy" initial={reduceMotion ? false : { opacity: 0, x: -34 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}>
             <div className="eyebrow"><span className="eyebrow-line" /> BONGHAFX FOREX MENTORSHIP</div>
             <h1>Stop guessing.<br /><em>Start understanding</em><br />the market.</h1>
             <p className="hero-lead">Build the knowledge, structure and confidence to approach Forex with a clearer plan — with six months of training and lifetime continued mentorship.</p>
@@ -171,7 +213,7 @@ export default function Home() {
             </div>
             <div className="hero-proof"><div className="proof-icon"><ShieldCheck size={17} /></div><span>Education-first learning</span><i /> <span>One transparent package</span></div>
           </motion.div>
-          <motion.div className="hero-art" initial={{ opacity: 0, x: 38, scale: .96 }} animate={{ opacity: 1, x: 0, scale: 1 }} transition={{ duration: 1, delay: .12, ease: [0.22, 1, 0.36, 1] }}><div className="art-label"><span>LEARN</span><b>•</b><span>TRADE</span><b>•</b><span>GROW</span></div><ChartVisual /></motion.div>
+          <motion.div className="hero-art" initial={reduceMotion ? false : { opacity: 0, x: 38, scale: .96 }} animate={{ opacity: 1, x: 0, scale: 1 }} transition={{ duration: 1, delay: .12, ease: [0.22, 1, 0.36, 1] }}><div className="art-label"><span>LEARN</span><b>•</b><span>TRADE</span><b>•</b><span>GROW</span></div><ChartVisual /></motion.div>
         </div>
         <div className="hero-bottom container"><span>BUILT FOR THE TRADER YOU WANT TO BECOME</span><span className="scroll-cue">SCROLL TO EXPLORE <span>↓</span></span></div>
       </section>
@@ -196,7 +238,23 @@ export default function Home() {
         <Reveal className="container">
           <div className="section-heading"><div><span className="section-kicker">THE LEARNING PATH</span><h2>Learn the market.<br /><em>One concept at a time.</em></h2></div><p>Build from the fundamentals, develop your chart-reading skills and connect the concepts into a more structured approach to trading.</p></div>
           <div className="curriculum-grid">
-            {curriculum.map((item) => <motion.article className="curriculum-card" key={item.number} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ duration: .55, delay: Number(item.number) * .07 }}><div className="card-top"><span>{item.number}</span><ArrowUpRight size={18} /></div><div><small>{item.tag}</small><h3>{item.title}</h3><p>{item.description}</p></div><div className="card-bottom"><span>CORE MODULE</span><span className="card-check"><Check size={14} /></span></div></motion.article>)}
+            {curriculum.map((item) => {
+              const isExpanded = expandedModule === item.number;
+              const detailId = `module-details-${item.number}`;
+              return (
+                <motion.article className="curriculum-card" key={item.number} initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ duration: .55, delay: Number(item.number) * .07 }}>
+                  <div className="card-top"><span>{item.number}</span><LineChart size={18} /></div>
+                  <div><small>{item.tag}</small><h3>{item.title}</h3><p>{item.description}</p></div>
+                  <div id={detailId} className="module-details" hidden={!isExpanded}>
+                    <h4>Learning outcomes</h4>
+                    <ul>{item.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>
+                  </div>
+                  <button className="module-toggle" type="button" aria-expanded={isExpanded} aria-controls={detailId} onClick={() => setExpandedModule(isExpanded ? null : item.number)}>
+                    <span>{isExpanded ? "Hide details" : "Learning details"}</span>{isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                  </button>
+                </motion.article>
+              );
+            })}
           </div>
         </Reveal>
       </section>
@@ -216,12 +274,14 @@ export default function Home() {
       </section>
 
       <section className="section faq-section" id="faqs">
-        <Reveal className="container faq-layout"><div><span className="section-kicker">GOOD TO KNOW</span><h2>Questions before<br /><em>you get started?</em></h2><p>Here are a few details about the BonghaFx mentorship program.</p><a className="inline-link" href={whatsappLink("Hello BonghaFx, I have a question about the Forex Mentorship program.")} target="_blank" rel="noreferrer">Ask us on WhatsApp <ArrowUpRight size={15} /></a></div><div className="faq-list">{faqs.map((faq, index) => <motion.div className={`faq-item ${activeFaq === index ? "active" : ""}`} key={faq.question} initial={{ opacity: 0, x: 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: .45, delay: index * .06 }}><button onClick={() => setActiveFaq(activeFaq === index ? null : index)} aria-expanded={activeFaq === index}><span>{faq.question}</span><ChevronDown size={19} /></button>{activeFaq === index && <p>{faq.answer}</p>}</motion.div>)}</div></Reveal>
+        <Reveal className="container faq-layout"><div><span className="section-kicker">GOOD TO KNOW</span><h2>Questions before<br /><em>you get started?</em></h2><p>Here are a few details about the BonghaFx mentorship program.</p><a className="inline-link" href={whatsappLink("Hello BonghaFx, I have a question about the Forex Mentorship program.")} target="_blank" rel="noreferrer">Ask us on WhatsApp <ArrowUpRight size={15} /></a></div><div className="faq-list">{faqs.map((faq, index) => <motion.div className={`faq-item ${activeFaq === index ? "active" : ""}`} key={faq.question} initial={reduceMotion ? false : { opacity: 0, x: 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: .45, delay: index * .06 }}><button onClick={() => setActiveFaq(activeFaq === index ? null : index)} aria-expanded={activeFaq === index}><span>{faq.question}</span><ChevronDown size={19} /></button>{activeFaq === index && <p>{faq.answer}</p>}</motion.div>)}</div></Reveal>
       </section>
 
       <section className="final-cta"><Reveal className="container final-cta-inner"><div className="final-spark"><Sparkles size={20} /></div><span className="section-kicker light-kicker">YOUR NEXT STEP STARTS HERE</span><h2>Learn with purpose.<br /><em>Trade with understanding.</em></h2><p>Make a commitment to your trading education with BonghaFx.</p><a className="button button-gold" href={whatsappLink(message)} target="_blank" rel="noreferrer">Talk to BonghaFx <MessageCircle size={17} /></a><small>One-time registration · $100 · 6 months training · Lifetime mentorship</small></Reveal></section>
 
-      <motion.footer className="site-footer" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: .7 }}><div className="container footer-main"><div><BrandMark /><p>Learn. Trade. Grow.<br />Forex education built around knowledge, structure and continued mentorship.</p></div><div className="footer-links"><span>EXPLORE</span><a href="#program">The program</a><a href="#curriculum">Curriculum</a><a href="#mentorship">Mentorship</a><a href="#faqs">FAQs</a></div><div className="footer-links"><span>GET IN TOUCH</span><a href={whatsappLink("Hello BonghaFx, I would like to know more about the mentorship.")} target="_blank" rel="noreferrer">+237 680 749 528</a><a href={`mailto:${EMAIL}`}>{EMAIL}</a></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} BonghaFx. All rights reserved.</span><span>Forex trading involves risk. Education does not guarantee trading profits.</span></div></motion.footer>
+      <motion.footer className="site-footer" initial={reduceMotion ? false : { opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: .7 }}><div className="container footer-main"><div><BrandMark /><p>Learn. Trade. Grow.<br />Forex education built around knowledge, structure and continued mentorship.</p></div><div className="footer-links"><span>EXPLORE</span><a href="#program">The program</a><a href="#curriculum">Curriculum</a><a href="#mentorship">Mentorship</a><a href="#faqs">FAQs</a></div><div className="footer-links"><span>GET IN TOUCH</span><a href={whatsappLink("Hello BonghaFx, I would like to know more about the mentorship.")} target="_blank" rel="noreferrer">+237 680 749 528</a><a href={`mailto:${EMAIL}`}>{EMAIL}</a></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} BonghaFx. All rights reserved.</span><span>Forex trading involves risk. Education does not guarantee trading profits.</span></div></motion.footer>
+      <BackToTop />
     </main>
+    </MotionConfig>
   );
 }
